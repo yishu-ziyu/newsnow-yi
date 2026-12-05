@@ -32,8 +32,6 @@ const FALLBACK_PROVIDERS = {
     baseUrl: "https://apihub.agnes-ai.com/v1",
     model: "agnes-2.0-flash",
     protocol: "openai" as const,
-    // Agnes free-tier key (公测期 $0). Override via NEWSNOW_LLM_FALLBACK_AGNES.
-    defaultKey: "sk-g8xSqyMHEcOVtaKA3MqUFWZKApt6LNOA1JQwT8CBabi1iaRm",
   },
 }
 
@@ -87,12 +85,14 @@ export function getLLMProviders(): LLMProvider[] {
     })
   }
 
-  // 4. Always-on: Agnes (free tier, $0)
-  providers.push({
-    name: "agnes",
-    apiKey: process.env.NEWSNOW_LLM_FALLBACK_AGNES || FALLBACK_PROVIDERS.agnes.defaultKey,
-    ...FALLBACK_PROVIDERS.agnes,
-  })
+  // 4. Optional: Agnes fallback
+  if (process.env.NEWSNOW_LLM_FALLBACK_AGNES) {
+    providers.push({
+      name: "agnes",
+      apiKey: process.env.NEWSNOW_LLM_FALLBACK_AGNES,
+      ...FALLBACK_PROVIDERS.agnes,
+    })
+  }
 
   return providers
 }

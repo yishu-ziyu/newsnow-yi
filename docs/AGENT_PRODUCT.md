@@ -54,11 +54,11 @@ Layer 3: Agent 替你工作    → 追踪简报 + 对比分析
 按顺序尝试，任一成功即返回：
 
 1. **Primary**（`NEWSNOW_LLM_API_KEY`）— 用户配置的 API，支持 OpenAI-compatible 和 Anthropic-compatible 两种协议
-2. **Agnes**（免费，默认内置）— 公测期 $0，`agnes-2.0-flash`，无需额外配置
 
 可选 fallback（通过环境变量启用）：
 - **MiniMax** — `NEWSNOW_LLM_FALLBACK_MINIMAX`，Anthropic-compatible，`MiniMax-M2.7`
 - **DeepSeek** — `NEWSNOW_LLM_FALLBACK_DEEPSEEK`，OpenAI-compatible，`deepseek-v4-pro`
+- **Agnes** — `NEWSNOW_LLM_FALLBACK_AGNES`，OpenAI-compatible，`agnes-2.0-flash`
 
 所有 provider 都失败时，返回 mock 响应（带降级标记）。
 
@@ -71,7 +71,7 @@ Layer 3: Agent 替你工作    → 追踪简报 + 对比分析
 | `NEWSNOW_LLM_MODEL` | Primary model name | 否 |
 | `NEWSNOW_LLM_FALLBACK_MINIMAX` | MiniMax API key | 否 |
 | `NEWSNOW_LLM_FALLBACK_DEEPSEEK` | DeepSeek API key | 否 |
-| `NEWSNOW_LLM_FALLBACK_AGNES` | Agnes API key（默认用内置免费 key） | 否 |
+| `NEWSNOW_LLM_FALLBACK_AGNES` | Agnes API key | 否 |
 
 响应字段新增 `provider`，标识实际使用的 provider 名称。
 

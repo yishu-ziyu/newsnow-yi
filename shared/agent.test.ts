@@ -22,27 +22,20 @@ beforeEach(() => {
 })
 
 describe("getLLMProviders", () => {
-  it("always includes Agnes (free tier)", () => {
+  it("includes optional Agnes when env var set", () => {
+    process.env.NEWSNOW_LLM_FALLBACK_AGNES = "custom-agnes-key"
     const providers = getLLMProviders()
     const agnes = providers.find(p => p.name === "agnes")
     expect(agnes).toBeDefined()
+    expect(agnes!.apiKey).toBe("custom-agnes-key")
     expect(agnes!.model).toBe("agnes-2.0-flash")
     expect(agnes!.baseUrl).toBe("https://apihub.agnes-ai.com/v1")
     expect(agnes!.protocol).toBe("openai")
   })
 
-  it("uses built-in Agnes key by default", () => {
+  it("skips Agnes when env var not set", () => {
     const providers = getLLMProviders()
-    const agnes = providers.find(p => p.name === "agnes")
-    expect(agnes!.apiKey).toBeTruthy()
-    expect(agnes!.apiKey).toContain("sk-")
-  })
-
-  it("uses custom Agnes key when env var set", () => {
-    process.env.NEWSNOW_LLM_FALLBACK_AGNES = "custom-agnes-key"
-    const providers = getLLMProviders()
-    const agnes = providers.find(p => p.name === "agnes")
-    expect(agnes!.apiKey).toBe("custom-agnes-key")
+    expect(providers.find(p => p.name === "agnes")).toBeUndefined()
   })
 
   it("includes primary provider when API key is set", () => {
@@ -109,18 +102,20 @@ describe("getLLMProviders", () => {
     process.env.NEWSNOW_LLM_API_KEY = "primary-key"
     process.env.NEWSNOW_LLM_FALLBACK_MINIMAX = "mx-key"
     process.env.NEWSNOW_LLM_FALLBACK_DEEPSEEK = "ds-key"
+    process.env.NEWSNOW_LLM_FALLBACK_AGNES = "agnes-key"
     const providers = getLLMProviders()
     const names = providers.map(p => p.name)
     expect(names).toEqual(["primary", "minimax", "deepseek", "agnes"])
   })
 
-  it("returns only Agnes when no other env vars set", () => {
+  it("returns empty list when no provider env vars set", () => {
     const providers = getLLMProviders()
-    expect(providers).toHaveLength(1)
-    expect(providers[0].name).toBe("agnes")
+    expect(providers).toHaveLength(0)
   })
 
-  it("getLLMConfig returns enabled with providers", () => {
+  it("getLLMConfig reflects whether any provider is configured", () => {
+    expect(getLLMConfig()).toEqual({ providers: [], enabled: false })
+    process.env.NEWSNOW_LLM_FALLBACK_AGNES = "agnes-key"
     const config = getLLMConfig()
     expect(config.enabled).toBe(true)
     expect(config.providers.length).toBeGreaterThan(0)
